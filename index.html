@@ -1,0 +1,467 @@
+<!doctype html><html lang="en-US"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Multisyllable Word Practice</title>
+<style>
+:root { color-scheme: dark; --accent: #FF6600; --edge: #373737; --card: linear-gradient(145deg, #252525, #181818 52%, #141414); }
+* { box-sizing: border-box; }
+body { margin: 0; background: #050505; color: white; font: 17px/1.5 'Helvetica Neue',Arial,sans-serif; }
+header, main { width: min(1120px,100%); margin: auto; padding: 22px clamp(18px,4vw,48px); }
+header,.headrow,.toolbar { display: flex; align-items: center; justify-content: space-between; gap: 14px; }
+header { border-bottom: 1px solid var(--edge); }
+.brand { font-size: 21px; font-weight: 800; letter-spacing: -.04em; }
+.brand b { border-radius: 9px; box-shadow: inset 1px 2px 3px #ffffff55, inset -2px -3px 4px #87300066; display: inline-grid; place-items: center; background: var(--accent); color: black; width: 30px; margin-right: 10px; }
+h1,h2,p { margin: 0 0 .55em; }
+h1 { font-size: clamp(34px,5vw,62px); line-height: 1.08; letter-spacing: -.045em; }
+h2 { font-size: 22px; line-height: 1.25; }
+main { padding-top: clamp(26px,5vw,56px); }
+.layout { display: grid; grid-template-columns: 1.18fr 1fr; gap: 18px; margin: 25px 0; align-items: start; }
+.bank,.settings,.stage { background: var(--card); border: 1px solid var(--edge); border-radius: 25px; box-shadow: inset 2px 3px 6px #ffffff12, inset -4px -5px 9px #0009, 0 7px 16px #000a; padding: clamp(18px,3vw,32px); }
+.settings { border-top-color: #80502f; }
+.settings p { margin: 14px 0; }
+.settings p:last-child { margin-bottom: 0; }
+.row,.opts,.legend { display: flex; flex-wrap: wrap; align-items: center; gap: 9px; }
+button,select { font: inherit; font-weight: 650; color: white; background: linear-gradient(145deg, #343434, #232323); border: 1px solid #656565; border-radius: 14px; box-shadow: inset 1px 2px 3px #ffffff1e, inset -2px -3px 4px #0006, 0 3px 5px #0007; padding: 9px 15px; cursor: pointer; }
+button.primary,button[aria-pressed=true] { color: black; background: var(--accent); border-color: var(--accent); box-shadow: inset 1px 2px 3px #ffffff55, inset -2px -3px 4px #87300066, 0 3px 5px #0008; }
+button[aria-pressed=true],button:not(:disabled):active { box-shadow: inset 2px 3px 5px #0005, inset -1px -2px 3px #ffffff26; }
+button:not(:disabled):hover { border-color: white; }
+button:disabled { opacity: .45; cursor: default; }
+:focus-visible { outline: 3px solid white; outline-offset: 3px; }
+select { width: 100%; margin: 6px 0 20px; }
+fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+legend { font-weight: 750; margin-bottom: 8px; }
+.link { font-size: 14px; padding: 6px 10px; }
+.check { display: flex; align-items: center; gap: 10px; padding: 12px 0; border-bottom: 1px solid var(--edge); cursor: pointer; }
+.check:last-child { border: 0; padding-bottom: 0; }
+.check small { margin-left: auto; }
+input { width: 19px; height: 19px; accent-color: var(--accent); }
+small,.meta { color: #ccc; }
+.meta { font-size: 15px; }
+#count,.headrow .meta,.check small,.slash { color: var(--accent); font-weight: 700; }
+.legend { border-top: 1px solid var(--edge); padding: 18px 0; gap: 10px 18px; font-size: 14px; }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.badge { display: inline-grid; place-items: center; min-width: 26px; height: 26px; font: 800 15px/1 Arial,sans-serif; background: #23170f; border: 1px solid #965126; color: var(--accent); border-radius: 9px; box-shadow: inset 1px 1px 2px #ffffff22, inset -2px -2px 3px #0007; }
+.headrow h2 { margin: 0; }
+.progress { border-radius: 10px; overflow: hidden; height: 4px; background: #303030; margin: 14px 0; }
+.progress i { display: block; height: 100%; background: var(--accent); }
+.stage { margin: 14px 0; text-align: center; min-height: clamp(285px,44vh,460px); display: grid; grid-template-columns: minmax(0,1fr); align-content: center; justify-items: center; gap: 14px; }
+.stage p { margin: 0; }
+.word { max-width: 100%; overflow-wrap: anywhere; font-size: clamp(32px,7vw,88px); font-weight: 750; line-height: 1.2; }
+.split { display: flex; align-items: end; justify-content: center; flex-wrap: wrap; font-size: clamp(25px,6vw,76px); line-height: 1.25; gap: .06em; }
+.unit { display: inline-flex; align-items: center; flex-direction: column; font-weight: 750; gap: 8px; }
+.target { border-bottom: 4px solid var(--accent); }
+.opts { justify-content: center; }
+.toolbar { padding: 0 0 18px; }
+summary { cursor: pointer; }
+[hidden] { display: none !important; }
+@media (max-width: 700px) { .layout { grid-template-columns: 1fr; } .brand { font-size: 18px; } }
+@media (prefers-reduced-motion: no-preference) {
+  .motion-word > *, .motion-piece .unit:last-child { animation: arrive 260ms ease-out both; }
+  .switch span { transition: transform 220ms ease; }
+  button { transition: background-color 150ms ease, border-color 150ms ease; }
+  @keyframes arrive { from { opacity: 0; transform: translateY(9px); } to { opacity: 1; transform: translateY(0); } }
+}
+
+.pickhead { display:flex; justify-content:center; align-items:center; }
+
+.switch { touch-action:pan-y; user-select:none; cursor:grab; display:inline-grid; grid-template-columns:repeat(3,minmax(0,1fr)); max-width:100%; padding:4px; position:relative; isolation:isolate; border-radius:18px; background:#191919; border:1px solid #454545; box-shadow:inset 2px 3px 5px #0009; }
+.switch span { position:absolute; inset:4px auto 4px 4px; width:calc((100% - 8px)/3); background:var(--accent); border-radius:14px; box-shadow:inset 1px 2px 3px #ffffff55,inset -2px -3px 4px #87300066; z-index:-1; }
+.switch.dragging { cursor:grabbing; }
+.switch.dragging span { transition:none; }
+.switch[data-mode="practice"] span { transform:translateX(100%); }
+.switch[data-mode="challenge"] span { transform:translateX(200%); }
+.switch button,.switch button[aria-pressed=true] { cursor:inherit; background:transparent; border-color:transparent; box-shadow:none; }
+.tiles { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); grid-auto-rows:1fr; gap:16px; margin:28px 0; }
+.tile { text-align:left; display:grid; align-content:center; gap:12px; background:var(--card); border-radius:22px; padding:22px; }
+.tile b { color:var(--accent); font-size:40px; line-height:1; }
+.stage:focus { outline:none; }
+/* Rounded rims catch light along the top and shade the lower edge. */
+.tile,.stage {
+  border:3px solid;
+  border-color:#595959 #343434 #242424 #474747;
+  background:linear-gradient(145deg,#303030,#1c1c1c 58%,#181818);
+  box-shadow:inset 3px 4px 7px #ffffff19,inset -5px -6px 9px #0009,0 5px 0 #101010,0 10px 15px #000a;
+}
+button:not(.tile):not(.switch button),.switch { border-width:2px; }
+.badge { border-width:2px; box-shadow:inset 1px 2px 3px #ffffff26,inset -2px -2px 3px #0008; }
+.tile:not(:disabled):hover { border-color:#888 #555 #3d3d3d #707070; }
+.tile:not(:disabled):active { box-shadow:inset 2px 3px 6px #0007,inset -1px -1px 3px #ffffff1c; }
+@media (max-width:550px) {
+  .tiles { gap:8px; }
+  .tile { padding:12px 8px; font-size:14px; border-radius:16px; overflow-wrap:anywhere; }
+  .tile b { font-size:30px; }
+}
+.teaching .meaning { max-width:46ch; font-size:clamp(20px,2.5vw,32px); }
+.teaching-example { padding:18px; background:#161616; border:2px solid #444; border-radius:18px; max-width:46ch; }
+.teaching-example h3 { margin:0 0 6px; font-size:16px; }
+.teaching-example strong { color:var(--accent); font-size:clamp(27px,4vw,48px); }
+.frayer { width:100%; display:grid; grid-template-columns:1fr 1fr 1fr; gap:16px; align-items:center; }
+.frayer h1 { font-size:clamp(24px,3.2vw,42px); margin:0; }
+@media(max-width:650px){ .frayer { grid-template-columns:1fr; justify-items:center; } .switch button { padding-inline:8px; } }
+.teaching-example ul { list-style:none; margin:10px 0; padding:0; }
+.teaching-example li { font-weight:750; font-size:clamp(20px,2.6vw,36px); line-height:1.4; }
+.example-slash { font-size:.7em; color:#aaa; }
+.example-part { display:inline-block; }
+.example-part mark { color:var(--accent); background:none; text-decoration:underline; text-underline-offset:.13em; }
+@media (prefers-reduced-motion:no-preference) {
+  .teaching [data-reveal].entering,.motion-answer .unit,.motion-piece .unit:last-child {
+    animation: syllable-in 460ms cubic-bezier(.19,.85,.32,1) both;
+  }
+
+  .motion-answer .unit { animation-delay:calc(var(--beat)*90ms); }
+  @keyframes syllable-in {
+    from { opacity:0; transform:translate(-.4em,.18em) scale(.92); }
+    72% { opacity:1; transform:translate(.035em,-.02em) scale(1.025); }
+    to { opacity:1; transform:none; }
+  }
+}
+.teaching [data-reveal][aria-hidden="true"] { visibility:hidden; }
+.mark-word { display:flex; align-items:flex-end; row-gap:14px; justify-content:center; flex-wrap:wrap; max-width:100%; user-select:none; }
+.mark-word .letter,.marked-group { font-size:clamp(22px,5vw,62px); line-height:1.35; font-weight:750; }
+.mark-word .letter { color:white; background:transparent; box-shadow:none; border:0; border-bottom:2px solid #777; border-radius:0; padding:0 .035em; touch-action:none; cursor:text; }
+.mark-word .letter.highlighted { background:var(--accent); color:#080808; }
+.marked-group { display:inline-flex; flex-direction:column; align-items:center; gap:8px; color:var(--accent); padding:0 .055em; margin-right:.22em; border-bottom:2px solid currentColor; }
+.type-picker button { display:grid; justify-items:center; gap:2px; padding:7px 12px; }
+.type-picker b { color:var(--accent); font-size:22px; }
+.type-picker small { font-size:13px; }
+
+</style>
+<header><div class="brand"><b>/</b>Multisyllable Word Practice</div><button id="home" class="link" hidden>Word sets</button></header>
+<main id="main"></main>
+<script>
+const [words,lessons]=[{"magnetic": [["mag", "C"], ["net", "C"], ["ic", "C"]], "fantastic": [["fan", "C"], ["tas", "C"], ["tic", "C"]], "bombastic": [["bom", "C"], ["bas", "C"], ["tic", "C"]], "transcendent": [["tran", "C"], ["scend", "C"], ["ent", "C"]], "enchantment": [["en", "C"], ["chant", "C"], ["ment", "C"]], "indulgent": [["in", "C"], ["dul", "C"], ["gent", "C"]], "basketball": [["bas", "C"], ["ket", "C"], ["ball", "C"]], "astonish": [["as", "C"], ["ton", "C"], ["ish", "C"]], "establish": [["es", "C"], ["tab", "C"], ["lish", "C"]], "Atlantic": [["At", "C"], ["lan", "C"], ["tic", "C"]], "intellect": [["in", "C"], ["tel", "C"], ["lect", "C"]], "consistent": [["con", "C"], ["sis", "C"], ["tent", "C"]], "discredit": [["dis", "C"], ["cred", "C"], ["it", "C"]], "invalid": [["in", "C"], ["val", "C"], ["id", "C"]], "volcanic": [["vol", "C"], ["can", "C"], ["ic", "C"]], "athletic": [["ath", "C"], ["let", "C"], ["ic", "C"]], "imprison": [["im", "C"], ["pris", "C"], ["on", "C"]], "Wisconsin": [["Wis", "C"], ["con", "C"], ["sin", "C"]], "disconnect": [["dis", "C"], ["con", "C"], ["nect", "C"]], "Istanbul": [["Is", "C"], ["tan", "C"], ["bul", "C"]], "mandolin": [["man", "C"], ["do", "O"], ["lin", "C"]], "pantomime": [["pan", "C"], ["to", "O"], ["mime", "E"]], "decency": [["de", "O"], ["cen", "C"], ["cy", "O"]], "rivalry": [["ri", "O"], ["val", "C"], ["ry", "O"]], "supersede": [["su", "O"], ["per", "R"], ["sede", "E"]], "Oberlin": [["O", "O"], ["ber", "R"], ["lin", "C"]], "potency": [["po", "O"], ["ten", "C"], ["cy", "O"]], "jujitsu": [["ju", "O"], ["jit", "C"], ["su", "O"]], "compromise": [["com", "C"], ["pro", "O"], ["mise", "E"]], "improvise": [["im", "C"], ["pro", "O"], ["vise", "E"]], "amputate": [["am", "C"], ["pu", "O"], ["tate", "E"]], "acrobat": [["ac", "C"], ["ro", "O"], ["bat", "C"]], "incubate": [["in", "C"], ["cu", "O"], ["bate", "E"]], "symphony": [["sym", "C"], ["pho", "O"], ["ny", "O"]], "daffodil": [["daf", "C"], ["fo", "O"], ["dil", "C"]], "circulate": [["cir", "R"], ["cu", "O"], ["late", "E"]], "hypnotise": [["hyp", "C"], ["no", "O"], ["tise", "E"]], "calculate": [["cal", "C"], ["cu", "O"], ["late", "E"]], "singular": [["sing", "C"], ["u", "O"], ["lar", "R"]], "octopus": [["oc", "C"], ["to", "O"], ["pus", "C"]], "postulate": [["pos", "C"], ["tu", "O"], ["late", "E"]], "indispose": [["in", "C"], ["dis", "C"], ["pose", "E"]], "contemplate": [["con", "C"], ["tem", "C"], ["plate", "E"]], "oscillate": [["os", "C"], ["cil", "C"], ["late", "E"]], "infiltrate": [["in", "C"], ["fil", "C"], ["trate", "E"]], "illustrate": [["il", "C"], ["lus", "C"], ["trate", "E"]], "insincere": [["in", "C"], ["sin", "C"], ["cere", "X"]], "confiscate": [["con", "C"], ["fis", "C"], ["cate", "E"]], "infantile": [["in", "C"], ["fan", "C"], ["tile", "E"]], "compensate": [["com", "C"], ["pen", "C"], ["sate", "E"]], "concentrate": [["con", "C"], ["cen", "C"], ["trate", "E"]], "insensate": [["in", "C"], ["sen", "C"], ["sate", "E"]], "exculpate": [["ex", "C"], ["cul", "C"], ["pate", "E"]], "hellgrammite": [["hell", "C"], ["gram", "C"], ["mite", "E"]], "aggravate": [["ag", "C"], ["gra", "O"], ["vate", "E"]], "scintillate": [["scin", "C"], ["til", "C"], ["late", "E"]], "inculpate": [["in", "C"], ["cul", "C"], ["pate", "E"]], "aggrandize": [["ag", "C"], ["gran", "C"], ["dize", "E"]], "exsiccate": [["ex", "C"], ["sic", "C"], ["cate", "E"]], "generate": [["gen", "C"], ["er", "R"], ["ate", "E"]], "ambuscade": [["am", "C"], ["bus", "C"], ["cade", "E"]], "disloyal": [["dis", "C"], ["loy", "V"], ["al", "C"]], "absentee": [["ab", "C"], ["sen", "C"], ["tee", "V"]], "outlandish": [["out", "V"], ["land", "C"], ["ish", "C"]], "encroachment": [["en", "C"], ["croach", "V"], ["ment", "C"]], "astronaut": [["as", "C"], ["tro", "O"], ["naut", "V"]], "awfully": [["aw", "V"], ["ful", "C"], ["ly", "O"]], "chimpanzee": [["chim", "C"], ["pan", "C"], ["zee", "V"]], "employment": [["em", "C"], ["ploy", "V"], ["ment", "C"]], "celluloid": [["cel", "C"], ["lu", "O"], ["loid", "V"]], "unlawful": [["un", "C"], ["law", "V"], ["ful", "C"]], "misconstrue": [["mis", "C"], ["con", "C"], ["strue", "V"]], "bayonet": [["bay", "V"], ["o", "O"], ["net", "C"]], "autograph": [["au", "V"], ["to", "O"], ["graph", "C"]], "refugee": [["ref", "C"], ["u", "O"], ["gee", "V"]], "hollandaise": [["hol", "C"], ["lan", "C"], ["daise", "V"]], "mayonnaise": [["may", "V"], ["on", "C"], ["naise", "V"]], "flamboyant": [["flam", "C"], ["boy", "V"], ["ant", "C"]], "Halloween": [["Hal", "C"], ["lo", "O"], ["ween", "V"]], "marshmallow": [["marsh", "R"], ["mal", "C"], ["low", "V"]], "nautical": [["nau", "V"], ["ti", "O"], ["cal", "C"]], "traumatic": [["trau", "V"], ["mat", "C"], ["ic", "C"]], "autocrat": [["au", "V"], ["to", "O"], ["crat", "C"]], "circumflex": [["cir", "R"], ["cum", "C"], ["flex", "C"]], "collector": [["col", "C"], ["lec", "C"], ["tor", "R"]], "instructor": [["in", "C"], ["struc", "C"], ["tor", "R"]], "successor": [["suc", "C"], ["ces", "C"], ["sor", "R"]], "organdy": [["or", "R"], ["gan", "C"], ["dy", "O"]], "inferno": [["in", "C"], ["fer", "R"], ["no", "O"]], "objector": [["ob", "C"], ["jec", "C"], ["tor", "R"]], "possessor": [["pos", "C"], ["ses", "C"], ["sor", "R"]], "compressor": [["com", "C"], ["pres", "C"], ["sor", "R"]], "tormentor": [["tor", "R"], ["men", "C"], ["tor", "R"]], "inductor": [["in", "C"], ["duc", "C"], ["tor", "R"]], "afterward": [["af", "C"], ["ter", "R"], ["ward", "R"]], "fervency": [["fer", "R"], ["ven", "C"], ["cy", "O"]], "Normandy": [["Nor", "R"], ["man", "C"], ["dy", "O"]], "nocturnal": [["noc", "C"], ["tur", "R"], ["nal", "C"]], "butterfly": [["but", "C"], ["ter", "R"], ["fly", "O"]], "hamburger": [["ham", "C"], ["bur", "R"], ["ger", "R"]], "inventor": [["in", "C"], ["ven", "C"], ["tor", "R"]], "confessor": [["con", "C"], ["fes", "C"], ["sor", "R"]], "opportune": [["op", "C"], ["por", "R"], ["tune", "E"]], "interfere": [["in", "C"], ["ter", "R"], ["fere", "X"]], "carpenter": [["car", "R"], ["pen", "C"], ["ter", "R"]], "rectangle": [["rec", "C"], ["tan", "C"], ["gle", "L"]], "carbuncle": [["car", "R"], ["bun", "C"], ["cle", "L"]], "assemble": [["as", "C"], ["sem", "C"], ["ble", "L"]], "embezzle": [["em", "C"], ["bez", "C"], ["zle", "L"]], "example": [["ex", "C"], ["am", "C"], ["ple", "L"]], "encircle": [["en", "C"], ["cir", "R"], ["cle", "L"]], "bamboozle": [["bam", "C"], ["boo", "V"], ["zle", "L"]], "dissemble": [["dis", "C"], ["sem", "C"], ["ble", "L"]], "kenspeckle": [["ken", "C"], ["spec", "C"], ["kle", "L"]], "entitle": [["en", "C"], ["ti", "O"], ["tle", "L"]], "disciple": [["dis", "C"], ["ci", "O"], ["ple", "L"]], "quadrangle": [["quad", "C"], ["ran", "C"], ["gle", "L"]], "debraggle": [["de", "O"], ["brag", "C"], ["gle", "L"]], "corpuscle": [["cor", "R"], ["pus", "C"], ["cle", "L"]], "resemble": [["re", "O"], ["sem", "C"], ["ble", "L"]], "ignoble": [["ig", "C"], ["no", "O"], ["ble", "L"]], "quadruple": [["quad", "C"], ["ru", "O"], ["ple", "L"]], "soluble": [["sol", "C"], ["u", "O"], ["ble", "L"]], "monocle": [["mon", "C"], ["o", "O"], ["cle", "L"]], "finagle": [["fi", "O"], ["na", "O"], ["gle", "L"]], "tubercle": [["tu", "O"], ["ber", "R"], ["cle", "L"]], "bedraggle": [["be", "O"], ["drag", "C"], ["gle", "L"]], "obstacle": [["ob", "C"], ["sta", "O"], ["cle", "L"]], "particle": [["par", "R"], ["ti", "O"], ["cle", "L"]], "article": [["ar", "R"], ["ti", "O"], ["cle", "L"]], "barnacle": [["bar", "R"], ["na", "O"], ["cle", "L"]], "binnacle": [["bin", "C"], ["na", "O"], ["cle", "L"]], "popsicle": [["pop", "C"], ["si", "O"], ["cle", "L"]], "spectacle": [["spec", "C"], ["ta", "O"], ["cle", "L"]], "quintuple": [["quin", "C"], ["tu", "O"], ["ple", "L"]], "principle": [["prin", "C"], ["ci", "O"], ["ple", "L"]], "miracle": [["mir", "R"], ["a", "O"], ["cle", "L"]], "tentacle": [["ten", "C"], ["ta", "O"], ["cle", "L"]], "multiple": [["mul", "C"], ["ti", "O"], ["ple", "L"]], "icicle": [["i", "O"], ["ci", "O"], ["cle", "L"]], "chronicle": [["chron", "C"], ["i", "O"], ["cle", "L"]], "ventricle": [["ven", "C"], ["tri", "O"], ["cle", "L"]], "vehicle": [["ve", "O"], ["hi", "O"], ["cle", "L"]], "caulicle": [["cau", "V"], ["li", "O"], ["cle", "L"]], "cuticle": [["cu", "O"], ["ti", "O"], ["cle", "L"]], "tricycle": [["tri", "O"], ["cy", "O"], ["cle", "L"]], "cubical": [["cu", "O"], ["bi", "O"], ["cal", "C"]], "bicycle": [["bi", "O"], ["cy", "O"], ["cle", "L"]], "poverty": [["pov", "C"], ["er", "R"], ["ty", "O"]], "everglade": [["ev", "C"], ["er", "R"], ["glade", "E"]], "paraffin": [["par", "R"], ["af", "C"], ["fin", "C"]], "regency": [["re", "O"], ["gen", "C"], ["cy", "O"]], "chivalry": [["chiv", "C"], ["al", "C"], ["ry", "O"]], "designate": [["des", "C"], ["ig", "C"], ["nate", "E"]], "Protestant": [["Prot", "C"], ["es", "C"], ["tant", "C"]], "demonstrate": [["dem", "C"], ["on", "C"], ["strate", "E"]], "novelty": [["nov", "C"], ["el", "C"], ["ty", "O"]], "reconcile": [["rec", "C"], ["on", "C"], ["cile", "E"]], "cavalry": [["cav", "C"], ["al", "C"], ["ry", "O"]], "pedestal": [["ped", "C"], ["es", "C"], ["tal", "C"]], "sinister": [["sin", "C"], ["is", "C"], ["ter", "R"]], "vacillate": [["vac", "C"], ["il", "C"], ["late", "E"]], "Palestine": [["Pal", "C"], ["es", "C"], ["tine", "E"]], "balcony": [["bal", "C"], ["co", "O"], ["ny", "O"]], "cavalcade": [["cav", "C"], ["al", "C"], ["cade", "E"]], "columbine": [["col", "C"], ["um", "C"], ["bine", "E"]], "baluster": [["bal", "C"], ["us", "C"], ["ter", "R"]], "parallel": [["par", "R"], ["al", "C"], ["lel", "C"]]}, {"Closed syllables": {"Teacher model": ["magnetic"], "Guided practice": ["fantastic"], "Word bank": ["bombastic", "fantastic", "transcendent", "enchantment", "indulgent", "magnetic", "basketball", "astonish", "establish", "Atlantic", "intellect", "consistent", "discredit", "invalid", "volcanic", "athletic", "imprison", "Wisconsin", "disconnect", "Istanbul"]}, "Open syllables": {"Teacher model": ["mandolin"], "Guided practice": ["pantomime"], "Word bank": ["decency", "rivalry", "supersede", "Oberlin", "potency", "jujitsu", "compromise", "improvise", "amputate", "acrobat", "incubate", "symphony", "daffodil", "circulate", "hypnotise", "calculate", "singular", "octopus", "postulate"]}, "Silent-e syllables": {"Teacher model": ["indispose"], "Guided practice": ["contemplate"], "Word bank": ["oscillate", "infiltrate", "illustrate", "insincere", "confiscate", "infantile", "compensate", "concentrate", "insensate", "exculpate", "hellgrammite", "aggravate", "scintillate", "inculpate", "aggrandize", "exsiccate", "generate", "ambuscade"]}, "Vowel-team syllables": {"Teacher model": ["disloyal"], "Guided practice": ["absentee"], "Word bank": ["outlandish", "encroachment", "astronaut", "awfully", "chimpanzee", "employment", "celluloid", "unlawful", "misconstrue", "bayonet", "autograph", "refugee", "hollandaise", "mayonnaise", "flamboyant", "Halloween", "marshmallow", "nautical", "traumatic", "autocrat"]}, "R-controlled syllables": {"Teacher model": ["circumflex"], "Guided practice": ["collector"], "Word bank": ["instructor", "successor", "organdy", "inferno", "objector", "possessor", "compressor", "tormentor", "inductor", "afterward", "fervency", "Normandy", "nocturnal", "butterfly", "hamburger", "inventor", "confessor", "opportune", "interfere", "carpenter"]}, "Consonant-le syllables": {"Teacher model": ["rectangle"], "Guided practice": ["carbuncle"], "Word bank": ["assemble", "embezzle", "example", "encircle", "bamboozle", "dissemble", "kenspeckle", "entitle", "disciple", "quadrangle", "debraggle", "corpuscle", "resemble", "ignoble", "quadruple", "soluble", "monocle", "finagle", "tubercle", "bedraggle"]}, "Consonant-le rule breakers": {"Teacher model": ["obstacle"], "Guided practice": ["particle"], "Word bank": ["article", "barnacle", "binnacle", "popsicle", "spectacle", "quintuple", "principle", "miracle", "tentacle", "multiple", "icicle", "chronicle", "ventricle", "vehicle", "caulicle", "cuticle", "tricycle", "cubical", "bicycle"]}, "Irregular open syllables": {"Teacher model": ["poverty"], "Guided practice": ["everglade"], "Word bank": ["paraffin", "regency", "chivalry", "designate", "Protestant", "demonstrate", "novelty", "reconcile", "cavalry", "pedestal", "sinister", "vacillate", "Palestine", "balcony", "cavalcade", "columbine", "baluster", "parallel"]}}];
+const types={C:'Closed',O:'Open',E:'Silent e',V:'Vowel team',R:'R-controlled',L:'Consonant-le',X:'Special spelling'};
+const special={cere:'The final ere spelling represents the stressed ending in sincere.',fere:'The final ere spelling represents the stressed ending in interfere.',age:'The unstressed ending in damage sounds like “ij”.',ies:'The plural ending in cities sounds like “eez”.',eye:'The whole word eye represents one vowel sound.',cious:'The ending cious sounds like “shus”.',dous:'The unstressed ous spelling has a reduced vowel.',mous:'The unstressed ous spelling has a reduced vowel.',lous:'The unstressed ous spelling has a reduced vowel.',ery:'In this four-syllable reading of everybody, ev / ery sounds like “ev-ree”.'};
+const main=document.querySelector('main'), home=document.querySelector('#home'), names=[...Object.keys(lessons),'Mixed'];
+let lesson=names[0],mode='teach',queue=[],idx=-1,revealed=0,done=false,responses=[],questions=[];
+function badge(t){return '<b class="badge" aria-label="'+types[t]+'">'+t+'</b>'}
+function key(){return '<div class="legend" aria-label="Syllable type key">'+Object.entries(types).map(([t,label])=>'<span>'+badge(t)+label+'</span>').join('')+'</div>'}
+function bind(id,fn){document.getElementById(id)?.addEventListener('click',fn)}
+const modes=['teach','practice','challenge'];
+const lessonLetters = ['C','O','E','V','R','L','L','O','M'];
+let lockAudio;
+async function playLockClick(){
+  try {
+    lockAudio ??= new AudioContext();
+    if(lockAudio.state!=='running')await lockAudio.resume();
+    const now=lockAudio.currentTime;
+    const tone=lockAudio.createOscillator();
+    const volume=lockAudio.createGain();
+    tone.type='triangle';
+    tone.frequency.setValueAtTime(820,now);
+    tone.frequency.exponentialRampToValueAtTime(260,now+.038);
+    volume.gain.setValueAtTime(.0001,now);
+    volume.gain.exponentialRampToValueAtTime(.08,now+.003);
+    volume.gain.exponentialRampToValueAtTime(.0001,now+.045);
+    tone.connect(volume).connect(lockAudio.destination);
+    tone.onended=()=>{tone.disconnect();volume.disconnect()};
+    tone.start(now);
+    tone.stop(now+.05);
+  }catch{/* Audio availability does not affect mode selection. */}
+}
+document.addEventListener('click',event=>{
+  if(!event.target.closest('.switch') && event.target.closest('button:not(:disabled),summary'))playLockClick();
+},true);
+function picker(){
+  home.hidden=true;
+  main.innerHTML = '<div class="pickhead"><div class="switch" role="group" aria-label="Activity mode"><span aria-hidden="true"></span><button id="teach">Teach</button><button id="practice">Practice</button><button id="challenge">Challenge</button></div></div><div class="tiles">'+names.map((name,i)=>'<button class="tile" data-set="'+i+'"><b>'+lessonLetters[i]+'</b>'+name+'</button>').join('')+'</div>';
+  const track=main.querySelector('.switch');
+  const thumb=track.querySelector('span');
+  let drag=null;
+  function selectMode(value){
+    if(value!==mode)playLockClick();
+    mode=value;
+    track.dataset.mode=value;
+    for(const id of modes)document.getElementById(id).setAttribute('aria-pressed',String(id===value));
+  }
+  function position(x){
+    return Math.max(0,Math.min(2,drag.start+(x-drag.x)/thumb.offsetWidth));
+  }
+  track.onpointerdown=e=>{
+    if(e.button!==0||!e.isPrimary||drag)return;
+    drag={id:e.pointerId,x:e.clientX,start:modes.indexOf(mode)};
+    track.classList.add('dragging');
+    track.setPointerCapture(e.pointerId);
+  };
+  track.onpointermove=e=>{
+    if(drag?.id===e.pointerId)thumb.style.transform='translateX('+position(e.clientX)*100+'%)';
+  };
+  function release(){
+    drag=null;
+    track.classList.remove('dragging');
+    thumb.style.removeProperty('transform');
+  }
+  track.onpointerup=e=>{
+    if(drag?.id!==e.pointerId)return;
+    const rect=track.getBoundingClientRect();
+    const index=Math.abs(e.clientX-drag.x)<4
+      ? Math.max(0,Math.min(2,Math.floor((e.clientX-rect.left)/rect.width*3)))
+      : Math.round(position(e.clientX));
+    release();
+    selectMode(modes[index]);
+  };
+  track.onlostpointercapture=track.onpointercancel=e=>{if(drag?.id===e.pointerId)release()};
+  for(const id of modes)bind(id,e=>{if(e.detail===0)selectMode(id)});
+  track.onkeydown=e=>{
+    if(!['ArrowLeft','ArrowRight'].includes(e.key))return;
+    e.preventDefault();
+    const step=e.key==='ArrowRight'?1:-1;
+    const value=modes[Math.max(0,Math.min(2,modes.indexOf(mode)+step))];
+    selectMode(value);
+    document.getElementById(value).focus();
+  };
+  selectMode(mode);
+  for(const tile of main.querySelectorAll('.tile'))tile.onclick=()=>{
+    lesson=names[Number(tile.dataset.set)];
+    if(mode==='teach')showTeaching(1);
+    else start();
+  };
+}
+const teachingCards={
+  'Closed syllables':{
+    meaning:'A closed syllable has one vowel followed by one or more consonants. The vowel usually makes its short sound.',
+    yes:["[sun]/set", "[rab]/bit", "[mag]/net/ic"],
+    yesNote:"The marked syllables end in a consonant and have a short vowel.",
+    frayerYes:["[mit]/ten", "[cac]/tus", "[pump]/kin"],
+    frayerNote:"The first syllable ends in a consonant. Listen for the short i, a, or u.",
+    no:["[ze]/ro", "[ba]/by", "[tu]/lip"],
+    noNote:"The marked syllables end in a vowel that says its name."
+  },
+  'Open syllables':{
+    meaning:'An open syllable ends with one vowel. The vowel usually says its name.',
+    yes:["[ro]/bot", "[ti]/ger", "[pa]/per"],
+    yesNote:"Each marked syllable ends with a vowel. Listen for its name.",
+    frayerYes:["[po]/ny", "[mu]/sic", "[pi]/lot"],
+    frayerNote:"Listen to the first vowel. In each marked syllable, it says its name.",
+    no:["[bas]/ket", "[kit]/ten", "[mud]/flat"],
+    noNote:"A consonant comes after the vowel in each marked syllable."
+  },
+  'Silent-e syllables':{
+    meaning:'A silent e at the end can help an earlier vowel say its name. You do not hear a separate sound for the e.',
+    yes:["cup/[cake]", "sun/[shine]", "in/[vite]"],
+    yesNote:"The final e is quiet. The earlier vowel says its name.",
+    frayerYes:["bed/[time]", "flag/[pole]", "camp/[site]"],
+    frayerNote:"In time, pole, and site, the final e is quiet and the earlier vowel says its name.",
+    no:["dust/[pan]", "bed/[bug]", "hot/[dog]"],
+    noNote:"The marked syllables end in a consonant and have a short vowel."
+  },
+  'Vowel-team syllables':{
+    meaning:'In a vowel team, two or more letters work together to spell one vowel sound.',
+    yes:["[rain]/bow", "[oat]/meal", "[sea]/son"],
+    yesNote:"Look for ai, oa, and ea. Each pair spells one vowel sound.",
+    frayerYes:["[pea]/nut", "[mail]/box", "[soap]/dish"],
+    frayerNote:"The teams ea, ai, and oa each spell one vowel sound.",
+    no:["[vel]/vet", "[den]/tist", "[pup]/pet"],
+    noNote:"One vowel letter spells the vowel sound in each marked syllable."
+  },
+  'R-controlled syllables':{
+    meaning:'When r follows a vowel in the same syllable, it can change the sound you hear.',
+    yes:["[car]/pet", "[gar]/den", "[tur]/nip"],
+    yesNote:"Listen to ar or ur in the first syllable. The r changes the vowel sound.",
+    frayerYes:["[star]/fish", "[cor]/ner", "[birth]/day"],
+    frayerNote:"Listen to ar in star, or in cor, and ir in birth.",
+    no:["[muf]/fin", "[pen]/cil", "[bad]/ger"],
+    noNote:"The marked syllables have a short vowel with no r after it."
+  },
+  'Consonant-le syllables':{
+    meaning:'Some words end with a consonant followed by le. Those three letters make the last syllable.',
+    yes:["ta/[ble]", "can/[dle]", "pur/[ple]"],
+    yesNote:"The last beat is spelled ble, dle, or ple.",
+    frayerYes:["peb/[ble]", "tur/[tle]", "sim/[ple]"],
+    frayerNote:"Each last beat ends in a consonant followed by le.",
+    no:["snow/[flake]", "key/[stone]", "back/[bone]"],
+    noNote:"The last syllables use silent e. They do not end in consonant-le."
+  },
+  'Consonant-le rule breakers':{
+    meaning:'Some endings sound like a consonant-le ending but use a different spelling. Compare the last beat in each word.',
+    yes:["cu/bi/[cal]", "lo/gi/[cal]", "mu/si/[cal]"],
+    yesNote:"Listen to the last beat. It sounds like \u201ckuhl\u201d and is spelled cal.",
+    frayerYes:["typ/i/[cal]", "trop/i/[cal]", "com/i/[cal]"],
+    frayerNote:"The last beat sounds like \u201ckuhl.\u201d All three words spell it cal.",
+    no:["un/buc/[kle]", "twin/[kle]", "wrin/[kle]"],
+    noNote:"These words use the consonant-le ending kle for that same last beat."
+  },
+  'Irregular open syllables':{
+    meaning:'An open syllable ends in a vowel. In a quiet, unstressed syllable, that vowel can sound like “uh.”',
+    yes:["[a]/go", "[a]/way", "[ba]/nan/a"],
+    yesNote:"The marked vowel is in a quiet syllable. It sounds like \u201cuh.\u201d",
+    frayerYes:["[a]/sleep", "[a]/dopt", "[a]/lone"],
+    frayerNote:"Listen to the quiet first beat. In each word, a sounds like \u201cuh.\u201d",
+    no:["[ha]/lo", "[mo]/ment", "[la]/dy"],
+    noNote:"The marked vowel is in a stronger syllable. It says its name."
+  },
+  'Mixed':{
+    title:'Words with different syllable types',
+    meaning:'A word can have more than one kind of syllable. Look at each beat to see how its vowel sound is spelled.',
+    yes:["[to]/ken", "moon/[lit]", "[rain]/drop"],
+    yesNote:"Token starts open and ends closed. Moonlit starts with a vowel team and ends closed. Raindrop starts with a vowel team and ends closed.",
+    frayerYes:["[bee]/hive", "[mar]/ket", "[cow]/bell"],
+    frayerNote:"Beehive pairs a vowel team with silent e. Market starts with an r-controlled syllable. Cowbell starts with a vowel team and ends closed.",
+    no:["bob/cat", "zig/zag", "dish/pan"],
+    noNote:"Every syllable in these words is closed."
+  }
+};
+let teachingPage=1, teachingStep=0, teachingItems=[];
+function setTeachingStep(step){
+  for(let i=0;i<teachingItems.length;i++){
+    const item=teachingItems[i];
+    item.classList.toggle('entering',step>teachingStep && i===step-1);
+    item.setAttribute('aria-hidden',String(i>=step));
+  }
+  teachingStep=step;
+  document.getElementById('back').disabled=teachingPage===1 && step===0;
+  const next=teachingItems[step];
+  document.getElementById('next').textContent=next
+    ? (next.matches('p')?'Reveal explanation':'Reveal syllable')
+    : (teachingPage===1?'Show Frayer model':'Choose another word set');
+}
+function teachingExample(label,examples,note){
+  const rows=examples.map(word=>{
+    const syllables=word.split('/').map((part,i)=>{
+      const marked=part.startsWith('[');
+      const text=marked?part.slice(1,-1):part;
+      const gap=i?'<span class="example-slash" aria-hidden="true"> / </span>':'';
+      return '<span class="example-part" data-reveal>'+gap+(marked?'<mark>'+text+'</mark>':text)+'</span>';
+    }).join('');
+    return '<li>'+syllables+'</li>';
+  }).join('');
+  return '<section class="teaching-example"><h3>'+label+'</h3><ul>'+rows+'</ul><p data-reveal>'+note+'</p></section>';
+}
+function showTeaching(page,complete=false){
+  teachingPage=page;
+  home.hidden=false;
+  const card=teachingCards[lesson],title=card.title||lesson;
+  const content=page===1
+    ? '<h1>'+title+'</h1><p class="meaning">'+card.meaning+'</p>'+teachingExample('Examples',card.yes,card.yesNote)
+    : '<div class="frayer">'+teachingExample('Examples',card.frayerYes,card.frayerNote)+'<h1>'+title+'</h1>'+teachingExample('Non-examples',card.no,card.noNote)+'</div>';
+  main.innerHTML='<div class="headrow"><h2>'+(page===1?'Teach':'Frayer model')+'</h2><span class="meta">'+page+' / 2</span></div><section class="stage teaching" tabindex="-1">'+content+'</section><div class="toolbar"><button id="back" '+(page===1?'disabled':'')+'>Back</button><button id="next" class="primary">'+(page===1?'Show Frayer model':'Choose another word set')+'</button></div>';
+  teachingItems=[...main.querySelectorAll('[data-reveal]')];
+  teachingStep=teachingItems.length;
+  setTeachingStep(complete?teachingItems.length:0);
+  bind('next',forward);
+  bind('back',back);
+  main.querySelector('.stage').focus();
+}
+function makeQueue(){
+  if(lesson==='Mixed'){
+    return shuffle(Object.keys(words).map(w=>({s:'',w})));
+  }
+  const seen=new Set(), entries=[];
+  for(const [s,list] of Object.entries(lessons[lesson])){
+    for(const w of list)if(!seen.has(w)){seen.add(w);entries.push({s,w})}
+  }
+  return entries;
+}
+function shuffle(a){for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function start(){queue=makeQueue();idx=0;revealed=0;done=false;responses=[];questions=queue.map(({w,s},index)=>{const p=words[w];
+if(index%3===0 && p.length>1 && p.map(piece=>piece[0]).join('')===w){
+  return {mark:true,t:labeledSplit(p),groups:[]};
+}
+if(index%2===0 && p.length>1){
+const pieces=p.map(x=>x[0]),correct=pieces.join(' / '),joinAt=Math.floor(Math.random()*(pieces.length-1)),fewer=pieces.slice();fewer.splice(joinAt,2,pieces[joinAt]+pieces[joinAt+1]);
+const more=pieces.slice(),longest=pieces.indexOf(pieces.reduce((a,b)=>a.length>=b.length?a:b));let piece=pieces[longest];more.splice(longest,1,piece.slice(0,1),piece.slice(1));if(piece.length>1)return {division:true,t:correct,choices:shuffle([correct,fewer.join(' / '),more.join(' / ')])}}
+let eligible=p.map((_,i)=>i).filter(i=>p[i][1]!=='X');const focus=({'Closed syllables':'C','Open syllables':'O','Silent-e syllables':'E','Vowel-team syllables':'V','R-controlled syllables':'R','Consonant-le syllables':'L','Consonant-le rule breakers':'L','Closed focus':'C','Open focus':'O','Silent-e focus':'E','R-controlled focus':'R','Vowel-team focus':'V'})[s]||({'Closed syllables':'C','Open syllables':'O','Silent-e syllables':'E','Vowel-team syllables':'V','R-controlled syllables':'R','Consonant-le syllables':'L','Consonant-le rule breakers':'L'})[lesson];let target=eligible.filter(i=>p[i][1]===focus);let k=shuffle(target.length?target:eligible)[0]??0,t=p[k][1];return {k,t,choices:shuffle([t,...shuffle(Object.keys(types).filter(c=>c!==t&&c!=='X')).slice(0,2)])}});slide("word"); main.querySelector(".stage").focus()}
+function split(w,count){let p=words[w].slice(0,count);return '<div class="split" aria-label="'+p.map(([a,t])=>a+', '+types[t]).join('; ')+'">'+p.map(([a,t],i)=>(i?'<span class="slash">/</span>':'')+'<span class="unit" style="--beat:'+i+'">'+badge(t)+'<span>'+a+'</span></span>').join('')+'</div>'}
+function labeledSplit(groups){
+  return groups.map(([part,type])=>part+' ('+type+')').join(' / ');
+}
+function markingCard(word,question){
+  const offset=question.groups.reduce((length,[part])=>length+part.length,0);
+  const marked=question.groups.map(([part,type])=>'<span class="marked-group">'+badge(type)+'<span>'+part+'</span></span>').join('');
+  const letters=Array.from(word.slice(offset),(letter,i)=>'<button type="button" class="letter" data-pos="'+(offset+i)+'" aria-label="'+letter+', letter '+(offset+i+1)+'">'+letter+'</button>').join('');
+  const buttons=Object.entries(types).map(([code,name])=>'<button type="button" data-type="'+code+'" disabled><b>'+code+'</b><small>'+name+'</small></button>').join('');
+  return '<p>Drag across the next syllable or tap its last letter. Then choose its type.</p>'+
+    '<div class="mark-word" aria-label="'+word+'">'+marked+letters+'</div>'+
+    '<div class="opts type-picker" role="group" aria-label="Syllable type">'+buttons+'</div><button id="undo" class="link" '+(offset?'':'disabled')+'>Undo</button>';
+}
+function bindMarking(word,question){
+  const field=main.querySelector('.mark-word'), letters=[...field.querySelectorAll('.letter')];
+  const typeButtons=[...main.querySelectorAll('[data-type]')], start=Number(letters[0].dataset.pos);
+  let end=null, pointer=null;
+  function highlight(pos){
+    end=pos;
+    for(const letter of letters)letter.classList.toggle('highlighted',end!==null&&Number(letter.dataset.pos)<=end);
+    for(const button of typeButtons)button.disabled=end===null;
+  }
+  field.onpointerdown=e=>{
+    const letter=e.target.closest('.letter');
+    if(!letter||!e.isPrimary||e.button!==0)return;
+    pointer=e.pointerId;
+    letter.setPointerCapture(pointer);
+    highlight(Number(letter.dataset.pos));
+  };
+  field.onpointermove=e=>{
+    if(pointer!==e.pointerId)return;
+    const letter=document.elementFromPoint(e.clientX,e.clientY)?.closest('.letter');
+    if(letter&&field.contains(letter))highlight(Number(letter.dataset.pos));
+  };
+  field.onpointerup=()=>{pointer=null};
+  field.onpointercancel=()=>{pointer=null;highlight(null)};
+  field.onclick=e=>{
+    const letter=e.target.closest('.letter');
+    if(letter&&e.detail===0)highlight(Number(letter.dataset.pos));
+  };
+  for(const button of typeButtons)button.onclick=()=>{
+    if(end===null)return;
+    question.groups.push([word.slice(start,end+1),button.dataset.type]);
+    const finished=end===word.length-1;
+    if(finished)responses[idx]=labeledSplit(question.groups);
+    slide(finished?'answer':'');
+    main.querySelector(finished?'#next':'.letter').focus({preventScroll:true});
+  };
+  bind('undo',()=>{
+    question.groups.pop();
+    slide();
+    main.querySelector('.letter').focus({preventScroll:true});
+  });
+}
+function slide(motion=""){home.hidden=false;const game=mode==='challenge',entry=queue[idx],q=questions[idx],answer=responses[idx],shown=!!answer||revealed>0;let body='';
+if(done){let correct=responses.filter((r,i)=>r===questions[i].t).length;body='<h1>Practice complete</h1><p>'+(game?correct+' of '+queue.length+' correct':queue.length+' words reviewed')+'</p>';if(game&&correct<queue.length)body+='<details><summary>Review missed words</summary>'+queue.map(({w},i)=>responses[i]===questions[i].t?'':'<p>'+w+' · '+((questions[i].division||questions[i].mark)?questions[i].t:words[w][questions[i].k][0]+' · '+types[questions[i].t])+'</p>').join('')+'</details>'}
+else {const w=entry.w,p=words[w];if(game&&q.mark){
+  if(answer)body='<div class="word">'+w+'</div><strong>'+(answer===q.t?'Correct.':'Your answer: '+answer)+'</strong>';
+  else body=markingCard(w,q);
+}else if(game&&q.division){body+='<p>Which split matches the syllables?</p><div class="word">'+w+'</div>';if(!answer)body+='<div class="opts">'+q.choices.map(a=>'<button data-choice="'+a+'">'+a+'</button>').join('')+'</div>';else body+='<strong>'+(answer===q.t?'Correct.':'You chose '+answer+'.')+'</strong>'}else if(game){body+='<p>Which type is the underlined syllable?</p><div class="word">'+p.map(([a],i)=>i===q.k?'<span class="target">'+a+'</span>':a).join('')+'</div>';if(!answer)body+='<div class="opts">'+q.choices.map(t=>'<button data-choice="'+t+'">'+types[t]+'</button>').join('')+'</div>';else body+='<strong class="feedback">'+(answer===q.t?'Correct.':'You chose '+types[answer]+'.')+' '+p[q.k][0]+' is '+types[q.t].toLowerCase()+'.</strong>'}
+if(!game)body='<div class="word">'+w+'</div>';
+const visible=game?p.length:revealed;
+if(shown)body+=split(w,visible)+p.slice(0,visible).filter(x=>x[1]==='X').map(x=>'<small>'+special[x[0]]+'</small>').join('');}
+main.innerHTML='<div class="headrow"><h2>'+lesson+'</h2><span class="meta">'+(game?'Challenge':'Practice')+'</span></div><div class="progress"><i style="width:'+((done?queue.length:idx+1)/queue.length*100)+'%"></i></div><div class="headrow meta" style="justify-content:flex-end"><span>'+Math.max(0,idx+1)+' / '+queue.length+'</span></div><section tabindex="-1" class="stage motion-'+motion+'" aria-live="polite">'+body+'</section><div class="toolbar"><button id="back" '+(idx===0&&!revealed&&!done?'disabled':'')+'>Back</button><button class="primary" id="next" '+(game&&idx>=0&&!answer&&!done?'disabled':'')+'>'+(done?'Choose another word set':!game&&revealed<words[entry.w].length?(revealed?'Reveal next syllable':'Reveal first syllable'):idx===queue.length-1?'Finish':'Next')+'</button></div>'+key();
+if(game&&!done&&q.mark&&!answer)bindMarking(entry.w,q);
+bind('next',forward);bind('back',back);main.querySelectorAll('[data-choice]').forEach(b=>b.onclick=()=>{responses[idx]=b.dataset.choice;slide("answer");main.querySelector('#next').focus()})}
+function forward(){
+  if(mode==='teach'){
+    if(teachingStep<teachingItems.length)setTeachingStep(teachingStep+1);
+    else if(teachingPage===1)showTeaching(2);
+    else picker();
+    return;
+  }
+  if(done){picker();return}
+  if(mode==='challenge'&&!responses[idx])return;
+  if(mode==='practice'&&revealed<words[queue[idx].w].length){
+    revealed++;
+    slide('piece');
+  }else if(idx===queue.length-1){
+    done=true;
+    slide('word');
+  }else{
+    idx++;
+    revealed=0;
+    slide('word');
+  }
+  const next=document.getElementById('next');
+  (next.disabled?main.querySelector('.stage'):next).focus();
+}
+function back(){
+  if(mode==='teach'){
+    if(teachingStep>0)setTeachingStep(teachingStep-1);
+    else if(teachingPage===2)showTeaching(1,true);
+    return;
+  }
+  if(done)done=false;
+  else if(mode==='practice'&&revealed>0)revealed--;
+  else if(idx>0){
+    idx--;
+    revealed=mode==='practice'?words[queue[idx].w].length:0;
+  }else return;
+  slide();
+  const backButton=document.getElementById('back');
+  (backButton.disabled?main.querySelector('.stage'):backButton).focus();
+}
+home.onclick=()=>picker();document.addEventListener('keydown',e=>{if(home.hidden||e.repeat)return;if(mode==='teach'&&e.code==='Space'&&!e.target.closest('button')){e.preventDefault();forward();return}if(e.key==='ArrowRight'){e.preventDefault();forward()}if(e.key==='ArrowLeft'){e.preventDefault();back()}});picker();
+</script></html>
