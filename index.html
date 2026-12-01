@@ -1,6 +1,6 @@
 <!doctype html><html lang="en-US"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Multisyllable Word Practice</title>
 <style>
-:root { color-scheme: dark; --accent: #FF6600; --edge: #373737; --card: #252525; }
+:root { color-scheme: dark; --accent: #FF6600; --edge: #373737; --card: linear-gradient(145deg, #252525, #181818 52%, #141414); }
 * { box-sizing: border-box; }
 body { margin: 0; background: #050505; color: white; font: 17px/1.5 'Helvetica Neue',Arial,sans-serif; }
 header, main { width: min(1120px,100%); margin: auto; padding: 22px clamp(18px,4vw,48px); }
@@ -18,7 +18,7 @@ main { padding-top: clamp(26px,5vw,56px); }
 .settings p { margin: 14px 0; }
 .settings p:last-child { margin-bottom: 0; }
 .row,.opts,.legend { display: flex; flex-wrap: wrap; align-items: center; gap: 9px; }
-button,select { font: inherit; font-weight: 650; color: white; background: #343434; border: 1px solid #656565; border-radius: 14px; box-shadow: inset 1px 2px 3px #ffffff1e, inset -2px -3px 4px #0006, 0 3px 5px #0007; padding: 9px 15px; cursor: pointer; }
+button,select { font: inherit; font-weight: 650; color: white; background: linear-gradient(145deg, #343434, #232323); border: 1px solid #656565; border-radius: 14px; box-shadow: inset 1px 2px 3px #ffffff1e, inset -2px -3px 4px #0006, 0 3px 5px #0007; padding: 9px 15px; cursor: pointer; }
 button.primary,button[aria-pressed=true] { color: black; background: var(--accent); border-color: var(--accent); box-shadow: inset 1px 2px 3px #ffffff55, inset -2px -3px 4px #87300066, 0 3px 5px #0008; }
 button[aria-pressed=true],button:not(:disabled):active { box-shadow: inset 2px 3px 5px #0005, inset -1px -2px 3px #ffffff26; }
 button:not(:disabled):hover { border-color: white; }
@@ -76,7 +76,7 @@ summary { cursor: pointer; }
 .tile,.stage {
   border:3px solid;
   border-color:#595959 #343434 #242424 #474747;
-  background:#303030;
+  background:linear-gradient(145deg,#303030,#1c1c1c 58%,#181818);
   box-shadow:inset 3px 4px 7px #ffffff19,inset -5px -6px 9px #0009,0 5px 0 #101010,0 10px 15px #000a;
 }
 button:not(.tile):not(.switch button),.switch { border-width:2px; }
@@ -122,7 +122,7 @@ button:not(.tile):not(.switch button),.switch { border-width:2px; }
 .type-picker b { color:var(--accent); font-size:22px; }
 .type-picker small { font-size:13px; }
 
-</style><style>:root{--subject-canvas:#BCEAA3;--subject-ink:#205723;--relief:inset 1px 2px 2px #ffffff80,inset -1px -3px 4px #00000015,0 3px 0 #24202445}body{background:var(--subject-canvas)!important;font-family:Arial,sans-serif}button:focus-visible,a:focus-visible,select:focus-visible{outline:3px solid #00668c;outline-offset:3px}button:not(.crossword-cell):not(.letter):not(.segment),.card-front,.card-back,.mode-card,.qcard,.answer,.setup-box,.win-card,.prompt,.glass-panel{border-radius:14px;box-shadow:var(--relief)}body{color:#163f22}header,h1{color:var(--subject-ink)}:root{--card:#fffdf7;--edge:#779371;--accent:#205723}.tile,.stage,.teaching-example,.badge{background:#fffdf7;color:#163c20;border-color:#72956b;box-shadow:var(--relief)}.tile b,.teaching-example strong,.badge{color:#205723}.switch{background:#fffdf7}.switch button,.switch button[aria-pressed=true]{color:#193720;background:transparent;box-shadow:none}.switch>span{background:#bceaa3}small,.meta{color:#405942}.tile:focus-visible{outline-color:#205723}.stage button.primary{color:white}.stage .unit{color:#205723}</style>
+</style>
 <header><div class="brand"><b>/</b>Multisyllable Word Practice</div><button id="home" class="link" hidden>Word sets</button></header>
 <main id="main"></main>
 <script>
