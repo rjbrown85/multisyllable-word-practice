@@ -1,6 +1,6 @@
 <!doctype html><html lang="en-US"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Multisyllable Word Practice</title>
 <style>
-:root { color-scheme: dark; --accent: #FF6600; --edge: #373737; --card: linear-gradient(145deg, #252525, #181818 52%, #141414); }
+:root { color-scheme: dark; --accent: #FF6600; --edge: #373737; --card: #252525; }
 * { box-sizing: border-box; }
 body { margin: 0; background: #050505; color: white; font: 17px/1.5 'Helvetica Neue',Arial,sans-serif; }
 header, main { width: min(1120px,100%); margin: auto; padding: 22px clamp(18px,4vw,48px); }
@@ -18,7 +18,7 @@ main { padding-top: clamp(26px,5vw,56px); }
 .settings p { margin: 14px 0; }
 .settings p:last-child { margin-bottom: 0; }
 .row,.opts,.legend { display: flex; flex-wrap: wrap; align-items: center; gap: 9px; }
-button,select { font: inherit; font-weight: 650; color: white; background: linear-gradient(145deg, #343434, #232323); border: 1px solid #656565; border-radius: 14px; box-shadow: inset 1px 2px 3px #ffffff1e, inset -2px -3px 4px #0006, 0 3px 5px #0007; padding: 9px 15px; cursor: pointer; }
+button,select { font: inherit; font-weight: 650; color: white; background: #343434; border: 1px solid #656565; border-radius: 14px; box-shadow: inset 1px 2px 3px #ffffff1e, inset -2px -3px 4px #0006, 0 3px 5px #0007; padding: 9px 15px; cursor: pointer; }
 button.primary,button[aria-pressed=true] { color: black; background: var(--accent); border-color: var(--accent); box-shadow: inset 1px 2px 3px #ffffff55, inset -2px -3px 4px #87300066, 0 3px 5px #0008; }
 button[aria-pressed=true],button:not(:disabled):active { box-shadow: inset 2px 3px 5px #0005, inset -1px -2px 3px #ffffff26; }
 button:not(:disabled):hover { border-color: white; }
@@ -76,7 +76,7 @@ summary { cursor: pointer; }
 .tile,.stage {
   border:3px solid;
   border-color:#595959 #343434 #242424 #474747;
-  background:linear-gradient(145deg,#303030,#1c1c1c 58%,#181818);
+  background:#303030;
   box-shadow:inset 3px 4px 7px #ffffff19,inset -5px -6px 9px #0009,0 5px 0 #101010,0 10px 15px #000a;
 }
 button:not(.tile):not(.switch button),.switch { border-width:2px; }
